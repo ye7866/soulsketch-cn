@@ -198,12 +198,12 @@ app.post('/api/generate-portrait', async (req, res) => {
   }
 });
 
-// ── API: Verify Order (LemonSqueezy) ────────────────────────────────
+// ── API: Verify Order ────────────────────────────────────────────────
 app.get('/api/verify-order/:id', (req, res) => {
   const { id } = req.params;
 
   // Demo order
-  if (id.startsWith('ls_demo_')) {
+  if (id.startsWith('ls_demo_') || id.startsWith('demo_')) {
     const s = demoSessions.get(id);
     if (s?.paid) return res.json({ access: true, demo: true, plan: s.plan, token: demoToken() });
     return res.status(404).json({ access: false });
@@ -215,19 +215,36 @@ app.get('/api/verify-order/:id', (req, res) => {
     return res.json({ access: true, plan: order.plan, token: demoToken() });
   }
 
-  // Unknown order — if payment is configured, be strict; otherwise grant access
+  // 未配置支付 → demo 模式放行
   if (GUMROAD_WEBHOOK_SECRET) {
     return res.status(404).json({ access: false, error: 'Order not found' });
   }
   res.json({ access: true, demo: true, plan: 'monthly', token: demoToken() });
 });
 
-// ── API: Demo Checkout (for testing without real LemonSqueezy) ──────
+// ── API: Demo Checkout ──────────────────────────────────────────────
 app.post('/api/demo-checkout', (req, res) => {
   const { plan = 'monthly' } = req.body;
-  const id = demoSessionId();
+  const id = 'demo_' + demoSessionId();
   demoSessions.set(id, { plan, paid: true });
   res.json({ demo: true, orderId: id });
+});
+
+// ── API: 数字货币汇率代理（解决 CoinGecko CORS 问题）─────────────
+app.get('/api/crypto-rates', async (req, res) => {
+  try {
+    const resp = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,bitcoin,ethereum&vs_currencies=cny,usd');
+    if (!resp.ok) throw new Error(`CoinGecko ${resp.status}`);
+    const data = await resp.json();
+    res.json(data);
+  } catch (err) {
+    console.warn('[rates] CoinGecko failed, using fallback:', err.message);
+    res.json({
+      tether: { cny: 7.25, usd: 1.0 },
+      bitcoin: { cny: 500000, usd: 69000 },
+      ethereum: { cny: 25000, usd: 3450 },
+    });
+  }
 });
 
 // ── Health Check ────────────────────────────────────────────────────
@@ -251,7 +268,7 @@ app.get('*', (req, res) => {
 app.listen(PORT, () => {
   console.log(`\n  ✨ SoulSketch running at http://localhost:${PORT}`);
   console.log(`  📡 OpenAI: ${OPENAI_API_KEY ? 'configured ✓' : 'not set (local engine)'}`);
-  console.log(`  💳 Payment: ${DEMO ? 'demo mode' : 'Gumroad ✓'}`);
+  console.log(`  💳 Payment: ${GUMROAD_WEBHOOK_SECRET ? 'Gumroad ✓' : '支付宝/数字货币 (配置 payment-cn.js)'}`);
   console.log(`  📁 Static: ${STATIC_DIR}\n`);
 });
 

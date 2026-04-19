@@ -649,38 +649,17 @@ select option{background:#1a1a2e;color:#e8e8f0}
     </div>
   </div>
 
-  <!-- Paywall -->
-  <div class="paywall active" id="paywall">
-    <div class="paywall-title">🔓 Unlock Your Full Reading</div>
-    <div class="paywall-sub">Get your complete soulmate analysis, compatibility deep-dive, and relationship guidance</div>
+  <!-- 支付模块（由 payment-cn.js 动态渲染） -->
+  <div id="paymentCnContainer" style="margin:16px 0"></div>
 
-    <div class="price-options">
-      <div class="price-opt" onclick="selectPlan(this,'weekly')" data-plan="weekly">
-        <div class="period">Weekly</div>
-        <div class="amount">$6.99<span>/wk</span></div>
-        <div class="equivalent">Try it out</div>
-      </div>
-      <div class="price-opt popular active" onclick="selectPlan(this,'monthly')" data-plan="monthly">
-        <div class="period">Monthly</div>
-        <div class="amount">$9.99<span>/mo</span></div>
-        <div class="equivalent">$0.33/day</div>
-      </div>
-      <div class="price-opt" onclick="selectPlan(this,'yearly')" data-plan="yearly">
-        <div class="period">Yearly</div>
-        <div class="amount">$39.99<span>/yr</span></div>
-        <div class="equivalent">$3.33/mo — Save 67%</div>
-      </div>
-    </div>
-
+  <!-- 兜底 Paywall（payment-cn.js 渲染失败时显示） -->
+  <div class="paywall" id="paywall" style="display:none">
+    <div class="paywall-title">🔓 解锁完整解读</div>
+    <div class="paywall-sub">获取完整的灵魂伴侣分析、兼容性深度解读和恋爱建议</div>
     <button class="cta" onclick="handleSubscribe()">
       <span class="shimmer"></span>
-      💜 Subscribe & Unlock
+      ✨ 立即解锁
     </button>
-
-    <div class="stripe-badge" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:11px;color:rgba(255,255,255,0.3);">🔒 Secured by Gumroad</div>
-    <div class="social-proof" style="margin-top:14px">
-      <span>🔒 Cancel anytime · 7-day money-back guarantee</span>
-    </div>
   </div>
 
   <!-- Share (shown after "unlock") -->
@@ -704,6 +683,7 @@ select option{background:#1a1a2e;color:#e8e8f0}
 <script src="portrait-engine.js"></script>
 <script src="ai-engine.js"></script>
 <script src="paywall-hook.js"></script>
+<script src="payment-cn.js"></script>
 <script>
 // ===== DATA =====
 const zodiacs = [
@@ -993,6 +973,13 @@ function showResult(userName, soulName, userZodiac, soulZodiac, aiResult){
       gender: gender
     });
   }
+
+  // ── 渲染支付模块（国内支付 + 数字货币）──
+  if (window.PaymentCN) {
+    setTimeout(function(){
+      PaymentCN.render('paymentCnContainer');
+    }, 7200); // 在 paywall hook 展示之后渲染
+  }
 }
 
 
@@ -1022,49 +1009,15 @@ function selectPlan(el,plan){
 }
 
 function handleSubscribe(){
-  // Track subscribe click
-  if(typeof window.trackEvent==='function') trackEvent('subscribe_click',{plan:selectedPlan});
-
-  // Hide both old and new paywalls
-  var oldPaywall = document.getElementById('paywall');
-  if (oldPaywall) oldPaywall.style.display='none';
-  var hookPaywall = document.getElementById('hookPaywall');
-  if (hookPaywall) hookPaywall.style.display='none';
-
-  // Show share section
-  document.getElementById('shareSection').style.display='block';
-
-  // Track subscribe complete (fallback path; stripe may override)
-  if(typeof window.trackEvent==='function') trackEvent('subscribe_complete',{plan:selectedPlan});
-
-  // Dramatic typewriter reveal of full reading
-  var readingContent = document.getElementById('readingContent');
-  if (readingContent) {
-    // Try to get the full reading from stored data or reconstruct
-    var fullText = '';
-    var readingEl = document.getElementById('readingText');
-    if (readingEl && readingEl.textContent.trim().length > 0) {
-      fullText = readingEl.textContent;
-    }
-    // If PaywallHook has the data, use its typewriter
-    if (window.PaywallHook && fullText) {
-      readingContent.innerHTML = '<div class="reading-text" id="readingText" style="filter:none;user-select:auto"></div>';
-      PaywallHook.typewriterReveal(fullText, 'readingText');
-    } else if (readingEl) {
-      readingEl.style.filter='none';
-      readingEl.style.userSelect='auto';
-    }
+  // 滚动到支付模块
+  var el = document.getElementById('paymentCnContainer');
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
   }
-
-  // Also show the reading card if hidden
-  var readingCard = readingContent ? readingContent.closest('.card') : null;
-  if (readingCard) readingCard.style.display = '';
-
-  // Replace static share button with deep-link share row
-  var shareSection = document.getElementById('shareSection');
-  shareSection.innerHTML = '';
-  if(window.DeepLink){
-    DeepLink.createShareButtons(shareSection);
+  // 兜底：demo 解锁
+  if (window.PaymentCN) {
+    PaymentCN.demoUnlock();
   }
 }
 
@@ -1091,7 +1044,6 @@ const style = document.createElement('style');
 style.textContent = '@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}';
 document.head.appendChild(style);
 </script>
-<script src="gumroad-integration.js"></script>
 
 <!-- TikTok Pixel (replace YOUR_PIXEL_ID with real ID) -->
 <script>
