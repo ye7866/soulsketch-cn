@@ -1,6 +1,6 @@
 /**
- * SoulSketch Deep Link & Share System
- * TikTok, Instagram, WhatsApp deep links with Web Share API fallback.
+ * SoulSketch 分享系统
+ * 微信、微博、小红书 deep links + Web Share API fallback。
  */
 (function () {
   'use strict';
@@ -8,10 +8,10 @@
   var CONFIG = {
     baseUrl: 'https://soulsketch.app',
     shortLinkPath: '/r/',
-    tiktokWeb: 'https://www.tiktok.com/',
-    tiktokApp: 'snssdk1233://',
-    instagramStory: 'instagram://story-camera',
-    whatsappBase: 'https://wa.me/',
+    wechatScheme: 'weixin://',
+    weiboShare: 'https://service.weibo.com/share/share.php',
+    xiaohongshuWeb: 'https://www.xiaohongshu.com/',
+    douyinApp: 'snssdk1128://',
   };
 
   // ── Helpers ──────────────────────────────────────────────
@@ -36,9 +36,9 @@
   function buildShareText(data) {
     var d = data || getResultData();
     return (
-      '🔮 My soulmate is ' + d.soulmateName +
-      (d.zodiac ? ' (' + d.zodiac + ')' : '') +
-      '! Find yours on SoulSketch ✨\n' + getShortLink()
+      '🔮 我的灵魂伴侣是 ' + d.soulmateName +
+      (d.zodiac ? '（' + d.zodiac + '）' : '') +
+      '! 来 SoulSketch 找找你的 ✨\n' + getShortLink()
     );
   }
 
@@ -78,46 +78,38 @@
 
   // ── Share Strategies ─────────────────────────────────────
 
-  function shareToTikTok() {
+  function shareToWeChat() {
     var text = buildShareText();
-    // Track
     if (typeof window.trackEvent === 'function') {
-      window.trackEvent('share_click', { platform: 'tiktok' });
+      window.trackEvent('share_click', { platform: 'wechat' });
     }
-
-    // Try app deep link first
-    tryDeepLink(CONFIG.tiktokApp, 1200).then(function (opened) {
-      if (!opened) {
-        // Fallback: open TikTok web
-        window.open(CONFIG.tiktokWeb, '_blank', 'noopener');
-        // Copy text to clipboard so user can paste
-        copyToClipboard(text);
-      }
+    // 复制到剪贴板，提示用户打开微信粘贴
+    copyToClipboard(text).then(function () {
+      showToast('已复制，打开微信粘贴给好友 💬');
     });
+    // 尝试打开微信
+    tryDeepLink(CONFIG.wechatScheme, 800);
   }
 
-  function shareToInstagram() {
+  function shareToWeibo() {
     var text = buildShareText();
     if (typeof window.trackEvent === 'function') {
-      window.trackEvent('share_click', { platform: 'instagram' });
+      window.trackEvent('share_click', { platform: 'weibo' });
     }
-
-    tryDeepLink(CONFIG.instagramStory, 1200).then(function (opened) {
-      if (!opened) {
-        window.open('https://www.instagram.com/', '_blank', 'noopener');
-        copyToClipboard(text);
-      }
-    });
-  }
-
-  function shareToWhatsApp() {
-    var text = buildShareText();
-    if (typeof window.trackEvent === 'function') {
-      window.trackEvent('share_click', { platform: 'whatsapp' });
-    }
-
-    var url = CONFIG.whatsappBase + '?text=' + encodeURIComponent(text);
+    var url = CONFIG.weiboShare + '?title=' + encodeURIComponent(text);
     window.open(url, '_blank', 'noopener');
+  }
+
+  function shareToXiaohongshu() {
+    var text = buildShareText();
+    if (typeof window.trackEvent === 'function') {
+      window.trackEvent('share_click', { platform: 'xiaohongshu' });
+    }
+    // 小红书没有开放分享 API，复制文案引导用户手动发
+    copyToClipboard(text).then(function () {
+      showToast('已复制，打开小红书粘贴发布 📕');
+    });
+    window.open(CONFIG.xiaohongshuWeb, '_blank', 'noopener');
   }
 
   function copyShareLink() {
@@ -143,20 +135,20 @@
 
     if (navigator.share) {
       return navigator.share({
-        title: 'SoulSketch — My Soulmate',
+        title: 'SoulSketch — 我的灵魂伴侣',
         text: text,
         url: url,
       }).catch(function (err) {
         if (err.name !== 'AbortError') {
           copyToClipboard(text).then(function () {
-            showToast('Copied to clipboard!');
+            showToast('已复制到剪贴板！');
           });
         }
       });
     }
 
     return copyToClipboard(text).then(function () {
-      showToast('Copied to clipboard!');
+      showToast('已复制到剪贴板！');
     });
   }
 
@@ -217,10 +209,10 @@
       'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;';
 
     var buttons = [
-      { label: 'TikTok 🎵', action: shareToTikTok, color: '#000', border: '#333' },
-      { label: 'Instagram 📸', action: shareToInstagram, color: '#833AB4', border: '#833AB4' },
-      { label: 'WhatsApp 💬', action: shareToWhatsApp, color: '#25D366', border: '#25D366' },
-      { label: 'Copy Link 🔗', action: copyShareLink, color: 'transparent', border: 'rgba(255,255,255,0.15)' },
+      { label: '微信 💬', action: shareToWeChat, color: '#07C160', border: '#07C160' },
+      { label: '微博 📢', action: shareToWeibo, color: '#E6162D', border: '#E6162D' },
+      { label: '小红书 📕', action: shareToXiaohongshu, color: '#FF2442', border: '#FF2442' },
+      { label: '复制链接 🔗', action: copyShareLink, color: 'transparent', border: 'rgba(255,255,255,0.15)' },
     ];
 
     buttons.forEach(function (b) {
@@ -228,7 +220,7 @@
       btn.textContent = b.label;
       btn.style.cssText =
         'padding:10px 16px;border-radius:24px;border:1px solid ' + b.border + ';' +
-        'background:' + b.color + ';color:#fff;font:500 13px/1 Inter,system-ui,sans-serif;' +
+        'background:' + b.color + ';color:#fff;font:500 13px/1 inherit;' +
         'cursor:pointer;transition:transform .2s,box-shadow .3s;white-space:nowrap;';
       if (b.color === 'transparent') {
         btn.style.color = '#e8e8f0';
@@ -247,10 +239,10 @@
 
     // Also a universal share button (uses Web Share API)
     var universalBtn = document.createElement('button');
-    universalBtn.textContent = '📤 Share';
+    universalBtn.textContent = '📤 分享';
     universalBtn.style.cssText =
       'padding:10px 20px;border-radius:24px;border:1px solid rgba(139,92,246,0.4);' +
-      'background:rgba(139,92,246,0.15);color:#c084fc;font:500 13px/1 Inter,system-ui,sans-serif;' +
+      'background:rgba(139,92,246,0.15);color:#c084fc;font:500 13px/1 inherit;' +
       'cursor:pointer;transition:transform .2s;white-space:nowrap;';
     universalBtn.addEventListener('click', universalShare);
     wrap.appendChild(universalBtn);
@@ -261,9 +253,9 @@
 
   // ── Public API ───────────────────────────────────────────
   window.DeepLink = {
-    shareToTikTok: shareToTikTok,
-    shareToInstagram: shareToInstagram,
-    shareToWhatsApp: shareToWhatsApp,
+    shareToWeChat: shareToWeChat,
+    shareToWeibo: shareToWeibo,
+    shareToXiaohongshu: shareToXiaohongshu,
     copyLink: copyShareLink,
     universalShare: universalShare,
     createShareButtons: createShareButtons,

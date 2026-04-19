@@ -125,7 +125,7 @@
         <p style="margin-bottom:12px">${text}</p>
       </div>
       <div class="hook-teaser-fade"></div>
-      <div class="hook-teaser-cta">✨ Tap to reveal the rest...</div>
+      <div class="hook-teaser-cta">✨ 点击揭晓更多...</div>
     `;
 
     // Replace the blurred reading with teaser
@@ -188,7 +188,7 @@
           <span class="hook-progress-label">decoded</span>
         </div>
       </div>
-      <div class="hook-progress-message" id="hookMsg">The universe is decoding your connection...</div>
+      <div class="hook-progress-message" id="hookMsg">宇宙正在解析你们的连接...</div>
     `;
 
     // Insert before paywall area
@@ -215,12 +215,12 @@
     ring.style.transition = 'none';
 
     const messages = {
-      0: 'The universe is decoding your connection...',
-      30: 'Your cosmic frequencies are aligning...',
-      60: 'Almost there — your souls are resonating...',
-      85: 'The final pieces of your destiny...',
-      95: 'Just a little more...',
-      99: '💜 So close... unlock to see it all'
+      0: '宇宙正在解析你们的连接...',
+      30: '你们的宇宙频率正在调谐...',
+      60: '快了——你们的灵魂正在共振...',
+      85: '命运的最后拼图...',
+      95: '再等一下...',
+      99: '💜 就差一点... 解锁查看全部'
     };
 
     let current = 0;
@@ -266,10 +266,10 @@
     const q = document.createElement('sup');
     q.textContent = '?';
     q.className = 'hook-last-one';
-    q.title = "What's the last 1%? 👀";
+    q.title = "最后 1% 是什么？👀";
     q.addEventListener('click', (e) => {
       e.stopPropagation();
-      showTooltip(q, "What's the last 1%? 👀\nThe universe keeps its secrets... for now. 💫");
+      showTooltip(q, "最后 1% 是什么？👀\n宇宙保守着它的秘密...现在还不是时候 💫");
     });
     pctEl.appendChild(q);
   }
@@ -302,12 +302,12 @@
     if (existing) existing.remove();
 
     const lockedFeatures = [
-      { icon: '📖', label: 'Full AI Reading', hint: '3 detailed paragraphs...' },
-      { icon: '🎨', label: 'AI Portrait', hint: 'A unique portrait of your match' },
-      { icon: '💎', label: 'All 5 Traits', hint: lockedTraits.map(t => `✦ ${t}`).join('  ') },
-      { icon: '💕', label: 'Relationship Advice', hint: 'Personalized guidance...' },
-      { icon: '🔮', label: 'Compatibility Deep-Dive', hint: 'Beyond the score...' },
-      { icon: '📅', label: 'When Will You Meet?', hint: 'The cosmos has a date...' },
+      { icon: '📖', label: '完整 AI 解读', hint: '3 段详细文字...' },
+      { icon: '🎨', label: 'AI 肖像', hint: '你伴侣的独特画像' },
+      { icon: '💎', label: '全部 5 个特质', hint: lockedTraits.map(t => `✦ ${t}`).join('  ') },
+      { icon: '💕', label: '恋爱建议', hint: '量身定制的指导...' },
+      { icon: '🔮', label: '兼容性深度分析', hint: '超越表面分数...' },
+      { icon: '📅', label: '何时会遇见？', hint: '宇宙有一个日期...' },
     ];
 
     const section = document.createElement('div');
@@ -316,8 +316,8 @@
 
     section.innerHTML = `
       <div class="hook-paywall-header">
-        <div class="hook-paywall-title">💜 Unlock the remaining ${100 - 28}% of your reading</div>
-        <div class="hook-paywall-sub">You've seen 28%. There's so much more waiting.</div>
+        <div class="hook-paywall-title">💜 解锁剩余 ${100 - 28}% 的解读</div>
+        <div class="hook-paywall-sub">你已看到 28%，更多内容等你探索。</div>
       </div>
 
       <div class="hook-countdown" id="hookCountdown">
@@ -325,7 +325,7 @@
           <span class="hook-countdown-icon">⏰</span>
           <span class="hook-countdown-time" id="countdownTime">10:00</span>
         </div>
-        <div class="hook-countdown-msg">Your cosmic window closes soon</div>
+        <div class="hook-countdown-msg">你的缘分窗口即将关闭</div>
       </div>
 
       <div class="hook-features">
@@ -360,16 +360,16 @@
 
       <button class="cta hook-subscribe-btn" onclick="handleSubscribe()">
         <span class="shimmer"></span>
-        🔓 Unlock Everything Now
+        🔓 立即解锁全部内容
       </button>
 
       <div class="hook-guarantee">
-        🔒 Secured by Gumroad · Cancel anytime · 7-day money-back guarantee
+        🔒 安全支付 · 随时取消 · 7 天无理由退款
       </div>
 
       <div class="hook-social-proof">
         <div class="avatars"><span>👩</span><span>🧑</span><span>👩‍🦱</span><span>👨</span></div>
-        <span><strong>2.4M+</strong> soulmates discovered</span>
+        <span><strong>240 万+</strong> 人已找到灵魂伴侣</span>
       </div>
     `;
 
@@ -410,11 +410,11 @@
         // Change CTA to less urgent
         const btn = document.querySelector('#hookPaywall .cta');
         if (btn) {
-          btn.innerHTML = '<span class="shimmer"></span> ✨ Extend Your Reading';
+          btn.innerHTML = '<span class="shimmer"></span> ✨ 继续查看完整解读';
           btn.classList.add('hook-subscribe-lapsed');
         }
         const msg = document.querySelector('.hook-countdown-msg');
-        if (msg) msg.textContent = 'Your window has closed — but we saved your reading';
+        if (msg) msg.textContent = '窗口已关闭——但我们为你保留了你的解读';
         return;
       }
       remaining--;

@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SoulSketch — Find Your Soulmate</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>SoulSketch — 找到你的灵魂伴侣</title>
+<!-- 国内字体：使用系统字体栈，不依赖外部 CDN -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -15,8 +14,8 @@
 }
 html{font-size:16px}
 body{
-  font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);
-  min-height:100vh;overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
 }
 
 /* === Starfield Background === */
@@ -47,7 +46,7 @@ body{
 /* === Header === */
 .header{text-align:center;padding:30px 0 20px}
 .logo{
-  font-family:'Cinzel',serif;font-size:32px;font-weight:700;
+  font-family:Georgia,'Noto Serif SC',serif;font-size:32px;font-weight:700;
   background:linear-gradient(135deg,var(--gold),var(--gold-light),var(--accent));
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
   letter-spacing:3px;margin-bottom:6px;
@@ -70,7 +69,7 @@ body{
   backdrop-filter:blur(10px);
 }
 .card-title{
-  font-family:'Cinzel',serif;font-size:16px;color:var(--gold);
+  font-family:Georgia,'Noto Serif SC',serif;font-size:16px;color:var(--gold);
   text-align:center;margin-bottom:20px;letter-spacing:1px;
 }
 
@@ -228,7 +227,7 @@ select option{background:#1a1a2e;color:#e8e8f0}
 .ai-badge.visible{opacity:1}
 
 .soulmate-name{
-  font-family:'Cinzel',serif;font-size:26px;color:var(--gold);
+  font-family:Georgia,'Noto Serif SC',serif;font-size:26px;color:var(--gold);
   margin-bottom:4px;
 }
 .soulmate-zodiac{font-size:13px;color:var(--text-dim);margin-bottom:16px}
@@ -270,7 +269,7 @@ select option{background:#1a1a2e;color:#e8e8f0}
 }
 .paywall.active{display:block}
 .paywall-title{
-  font-family:'Cinzel',serif;font-size:18px;color:var(--gold);margin-bottom:8px;
+  font-family:Georgia,'Noto Serif SC',serif;font-size:18px;color:var(--gold);margin-bottom:8px;
 }
 .paywall-sub{font-size:13px;color:var(--text-dim);margin-bottom:20px}
 .price-options{display:flex;gap:10px;margin-bottom:16px}
@@ -395,7 +394,7 @@ select option{background:#1a1a2e;color:#e8e8f0}
 .hook-paywall{text-align:center;padding:20px 16px;margin:0 0 16px}
 .hook-paywall-header{margin-bottom:20px}
 .hook-paywall-title{
-  font-family:'Cinzel',serif;font-size:18px;color:var(--gold);margin-bottom:6px;
+  font-family:Georgia,'Noto Serif SC',serif;font-size:18px;color:var(--gold);margin-bottom:6px;
 }
 .hook-paywall-sub{font-size:13px;color:var(--text-dim)}
 
@@ -500,7 +499,7 @@ select option{background:#1a1a2e;color:#e8e8f0}
 <div class="container" id="formPage">
   <div class="header">
     <div class="logo">SOULSKETCH</div>
-    <div class="tagline">Discover Your Cosmic Match</div>
+    <div class="tagline">探索你的灵魂伴侣</div>
   </div>
 
   <div class="constellation">
@@ -523,77 +522,77 @@ select option{background:#1a1a2e;color:#e8e8f0}
 
   <!-- Your Info -->
   <div class="card fade-in">
-    <div class="card-title">✦ About You ✦</div>
+    <div class="card-title">✦ 关于你 ✦</div>
     <div class="input-group">
-      <label>Your Name</label>
-      <input type="text" id="userName" placeholder="Enter your first name">
+      <label>你的名字</label>
+      <input type="text" id="userName" placeholder="输入你的名字">
     </div>
     <div class="input-row">
       <div class="input-group">
-        <label>Birth Date</label>
+        <label>出生日期</label>
         <input type="date" id="userBirthday">
       </div>
       <div class="input-group">
-        <label>Gender</label>
+        <label>性别</label>
         <select id="userGender">
-          <option value="">Select</option>
-          <option value="female">Female</option>
-          <option value="male">Male</option>
-          <option value="other">Non-binary</option>
+          <option value="">选择</option>
+          <option value="female">女</option>
+          <option value="male">男</option>
+          <option value="other">其他</option>
         </select>
       </div>
     </div>
     <div class="input-group">
-      <label>Your Zodiac</label>
+      <label>你的星座</label>
       <div class="zodiac-grid" id="userZodiac"></div>
     </div>
   </div>
 
   <!-- Soulmate Preferences -->
   <div class="card fade-in" style="animation-delay:0.15s">
-    <div class="card-title">✦ Your Ideal Match ✦</div>
+    <div class="card-title">✦ 你的理想伴侣 ✦</div>
     <div class="input-group">
-      <label>Soulmate's Name (or leave blank for the universe to decide)</label>
-      <input type="text" id="soulmateName" placeholder="Their name, or type 'Surprise me'">
+      <label>伴侣名字（留空让宇宙来决定）</label>
+      <input type="text" id="soulmateName" placeholder="TA 的名字，或输入「随机」">
     </div>
     <div class="input-group">
-      <label>What matters most to you?</label>
+      <label>你最看重什么？</label>
       <select id="priority">
-        <option value="passion">🔥 Passion & Chemistry</option>
-        <option value="stability">🏡 Stability & Security</option>
-        <option value="adventure">🌍 Adventure & Growth</option>
-        <option value="intellect">🧠 Intellect & Deep Talks</option>
-        <option value="humor">😂 Humor & Joy</option>
+        <option value="passion">🔥 激情与化学反应</option>
+        <option value="stability">🏡 安稳与踏实</option>
+        <option value="adventure">🌍 冒险与成长</option>
+        <option value="intellect">🧠 智慧与深度交流</option>
+        <option value="humor">😂 幽默与快乐</option>
       </select>
     </div>
   </div>
 
   <div class="social-proof" id="mainSocialProof">
     <div class="avatars"><span>👩</span><span>🧑</span><span>👩‍🦱</span><span>👨</span></div>
-    <span id="socialProofText"><strong>2.4M+</strong> soulmates discovered</span>
+    <span id="socialProofText"><strong>240 万+</strong> 人已找到灵魂伴侣</span>
   </div>
 
   <!-- Zodiac Gallery Preview -->
   <div class="card fade-in" style="animation-delay:0.2s;padding:16px">
-    <div class="card-title" style="font-size:13px;margin-bottom:10px">✦ Zodiac Soulmates ✦</div>
+    <div class="card-title" style="font-size:13px;margin-bottom:10px">✦ 十二星座图鉴 ✦</div>
     <div class="zodiac-gallery" id="zodiacGallery"></div>
   </div>
 
   <button class="cta" id="submitBtn" onclick="startReading()">
     <span class="shimmer"></span>
-    ✨ Reveal My Soulmate ✨
+    ✨ 揭晓我的灵魂伴侣 ✨
   </button>
 
   <div class="footer">
-    <p>For entertainment purposes only</p>
-    <p><a href="#">Privacy Policy</a> · <a href="#">Terms of Service</a></p>
+    <p>仅供娱乐，不构成任何建议</p>
+    <p><a href="#">隐私政策</a> · <a href="#">服务条款</a></p>
   </div>
 </div>
 
 <!-- ===== LOADING ===== -->
 <div class="loading-overlay" id="loading">
   <div class="orb"></div>
-  <div class="loading-text" id="loadingText">Aligning the stars...</div>
+  <div class="loading-text" id="loadingText">正在连接星辰...</div>
   <div class="loading-progress"><div class="loading-bar" id="loadingBar"></div></div>
 </div>
 
@@ -601,7 +600,7 @@ select option{background:#1a1a2e;color:#e8e8f0}
 <div class="container result-page" id="resultPage">
   <div class="header">
     <div class="logo" style="font-size:24px">SOULSKETCH</div>
-    <div class="tagline">Your Cosmic Connection</div>
+    <div class="tagline">你的灵魂羁绊</div>
   </div>
 
   <div class="soulmate-card slide-up">
@@ -637,14 +636,14 @@ select option{background:#1a1a2e;color:#e8e8f0}
 
   <!-- Reading (blurred before paywall) -->
   <div class="card slide-up" style="animation-delay:0.2s">
-    <div class="card-title">✦ Your Reading ✦</div>
+    <div class="card-title">✦ 你的缘分解读 ✦</div>
     <div id="readingContent">
       <div class="reading-text" id="readingText" style="filter:blur(4px);user-select:none">
-        The stars reveal a profound connection between your souls. Your cosmic energies intertwine in a dance written in the constellations long before you were born. This connection transcends the physical realm — it speaks to the very essence of who you are and who you are meant to become together.
+        星辰揭示了你们灵魂之间深刻的羁绊。你们的宇宙能量交织在一起，如同命中注定的舞蹈。这种连接超越了肉体层面——它直指你是谁、你们注定要成为怎样的存在。
 
-        The universe has been conspiring to bring you together. Every decision, every path taken and not taken, has led you to this moment of recognition. When your eyes meet, there will be an inexplicable sense of familiarity, as if you have known each other across many lifetimes.
+        宇宙一直在密谋让你们相遇。每一次选择，每一条走过和未走的路，都将你引向了这个认出彼此的时刻。当你们的目光交汇，会有一种无法解释的熟悉感，仿佛跨越了多次生命早已相识。
 
-        Your connection will be marked by deep emotional understanding. Where others see complexity, you will find simplicity. Where others see obstacles, you will see opportunities for growth together. The bond between you defies conventional explanation — it simply is, as natural as breathing.
+        你们的连接以深层的情感理解为标志。在别人看到复杂之处，你们看到简单；在别人看到障碍之处，你们看到共同成长的机会。你们之间的羁绊无法用常理解释——它就是存在，如同呼吸一样自然。
       </div>
     </div>
   </div>
@@ -664,12 +663,12 @@ select option{background:#1a1a2e;color:#e8e8f0}
 
   <!-- Share (shown after "unlock") -->
   <div class="share-section" id="shareSection" style="display:none">
-    <button class="share-btn" onclick="handleShare()">📤 Share Your Result</button>
+    <button class="share-btn" onclick="handleShare()">📤 分享你的结果</button>
   </div>
 
   <div class="footer">
-    <p>For entertainment purposes only · Not a dating service</p>
-    <p><a href="#">Privacy Policy</a> · <a href="#">Terms</a> · <a href="#">Restore Purchase</a></p>
+    <p>仅供娱乐 · 非婚恋交友服务</p>
+    <p><a href="#">隐私政策</a> · <a href="#">服务条款</a> · <a href="#">恢复购买</a></p>
   </div>
 </div>
 
@@ -702,25 +701,25 @@ const zodiacs = [
 ];
 
 const readings = [
-  `The stars reveal a profound connection between your souls. Your cosmic energies intertwine in a dance written in the constellations long before you were born. This connection transcends the physical realm — it speaks to the very essence of who you are and who you are meant to become together. The universe has been conspiring to bring you to this moment of recognition.`,
-  `Your soulmate carries a quiet intensity that draws you in like gravity. They won't overwhelm you — instead, they'll feel like coming home after a long journey. The connection between you operates on a frequency that most people never experience. Trust the pull you feel; it's the universe confirming what your soul already knows.`,
-  `The celestial alignment between your charts suggests a relationship that transforms both of you at the deepest level. This isn't just romance — it's evolution. Your soulmate challenges you to become the best version of yourself while loving you unconditionally through the process. Growth and comfort, beautifully intertwined.`,
-  `Written in the stars is a love story that defies logic. Your soulmate is someone who sees the parts of you that you keep hidden from the world — and loves those parts most of all. Together, you create a sanctuary from the chaos of everyday life. Two souls, one wavelength, infinite possibilities.`,
-  `The cosmos has aligned to show you a connection built on mutual admiration and deep respect. Your soulmate is your intellectual equal and emotional complement. Where you are fire, they are the wind that makes you burn brighter. Together, you are unstoppable — a force that the universe itself celebrates.`
+  `星辰揭示了你们灵魂之间深刻的羁绊。你们的宇宙能量交织在一起，如同命中注定的舞蹈。这种连接超越了肉体层面——它直指你是谁、你们注定要成为怎样的存在。宇宙一直在密谋让你们相遇。`,
+  `你的灵魂伴侣拥有一种安静的吸引力，像引力一样将你拉近。TA 不会让你窒息——相反，TA 会让你感到像回到久违的家。你们之间的连接以一种大多数人从未体验过的频率运作着。相信你感受到的牵引；那是宇宙在确认你灵魂早已知道的事。`,
+  `星象显示了一段在最深层次改变双方的关系。这不只是爱情——是进化。你的灵魂伴侣会激励你成为最好的自己，同时无条件地爱你经历蜕变的过程。成长与舒适，美丽地交织在一起。`,
+  `星辰中写下了超越逻辑的爱情故事。你的灵魂伴侣是那个能看到你隐藏在世界面前的那些部分的人——并且最爱那些部分。在一起，你们创造出远离日常喧嚣的庇护所。两个灵魂，一个频率，无限可能。`,
+  `星象展示了建立在相互欣赏和深层尊重上的连接。你的灵魂伴侣是你的智识对等和情感补充。你是火焰，TA 是让你燃烧得更亮的风。在一起，你们势不可挡——一个连宇宙本身都在庆祝的力量。`
 ];
 
 const traitSets = [
-  ['Deeply Empathetic','Creative Soul','Natural Leader','Loyal Heart','Old Soul'],
-  ['Adventurous Spirit','Quick Wit','Warm Presence','Fearless Dreamer','Gentle Strength'],
-  ['Magnetic Energy','Wise Beyond Years','Quiet Confidence','Passionate Mind','Nurturing Soul'],
-  ['Brilliant Thinker','Free Spirit','Emotionally Intelligent','Fiercely Loyal','Playful Heart'],
-  ['Grounded Energy','Intuitive Healer','Bold Visionary','Romantic Idealist','Steadfast Partner']
+  ['深度共情','创意灵魂','天生领袖','忠诚之心','老灵魂'],
+  ['冒险精神','机智风趣','温暖存在','无畏梦想家','温柔力量'],
+  ['磁性能量','超越年龄的智慧','沉稳自信','热情头脑','滋养灵魂'],
+  ['卓越思想','自由灵魂','高情商','极度忠诚','活泼内心'],
+  ['踏实能量','直觉疗愈者','大胆梦想家','浪漫理想主义者','坚定伴侣']
 ];
 
 const soulmateNames = {
-  male:['Alexander','Ethan','Sebastian','James','Oliver','Liam','Noah','Lucas','Henry','Daniel','Matthew','Jack'],
-  female:['Sophia','Isabella','Olivia','Emma','Ava','Mia','Charlotte','Amelia','Harper','Luna','Grace','Chloe'],
-  other:['Alex','Jordan','Riley','Taylor','Casey','Morgan','Quinn','Avery','Sage','River','Sky','Phoenix']
+  male:['子轩','浩然','宇辰','子墨','明远','景行','逸飞','承泽','晨曦','思远','天佑','博文'],
+  female:['诗涵','雨萱','梦琪','若曦','梓萱','语嫣','思颖','欣怡','婉清','雅琪','紫萱','静怡'],
+  other:['知行','清风','星河','云舒','墨染','听雨','初夏','暮雪','长歌','浅夏','落樱','晴川']
 };
 
 const avatars = {
@@ -805,12 +804,12 @@ function startReading(){
   loading.classList.add('active');
 
   const messages = [
-    'Aligning the stars...',
-    'Reading your cosmic signature...',
-    'Scanning the astral plane...',
-    'Calculating soul frequencies...',
-    '✨ AI is crafting your reading...',
-    'Drawing your connection...'
+    '正在连接星辰...',
+    '读取你的灵魂印记...',
+    '扫描星界频率...',
+    '计算灵魂共振...',
+    '✨ AI 正在撰写你的解读...',
+    '描绘你们的羁绊...'
   ];
   let step = 0;
   const bar = document.getElementById('loadingBar');
@@ -1029,12 +1028,12 @@ function handleShare(){
     DeepLink.universalShare();
   } else {
     var name = document.getElementById('resultName').textContent;
-    var text = '🔮 I just discovered my soulmate is '+name+'! Find yours on SoulSketch ✨';
+    var text = '🔮 我的灵魂伴侣是 '+name+'！快来 SoulSketch 找找你的 ✨';
     if(navigator.share){
       navigator.share({title:'SoulSketch',text:text,url:window.location.href});
     } else {
       navigator.clipboard.writeText(text);
-      alert('Copied to clipboard! Share on TikTok, Instagram, or WhatsApp 💜');
+      alert('已复制到剪贴板！粘贴到微信、微博分享吧 💜');
     }
   }
 }
@@ -1045,7 +1044,6 @@ style.textContent = '@keyframes shake{0%,100%{transform:translateX(0)}25%{transf
 document.head.appendChild(style);
 </script>
 
-<!-- TikTok Pixel (replace YOUR_PIXEL_ID with real ID) -->
 <script>
 // ── 支付配置（优先从后台 API 加载，兜底用默认值）──
 (async function() {
@@ -1056,19 +1054,6 @@ document.head.appendChild(style);
     }
   } catch (_) { /* 用 payment-cn.js 的默认配置 */ }
 })();
-</script>
-<script>
-!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];
-ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],
-ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};
-for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);
-ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};
-ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";
-ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[t+"_u"]=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,
-ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");
-o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;
-var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
-ttq.load('YOUR_PIXEL_ID');ttq.page();
 </script>
 </body>
 </html>

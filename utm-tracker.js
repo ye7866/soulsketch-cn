@@ -1,6 +1,6 @@
 /**
  * SoulSketch UTM Tracker
- * Zero-impact attribution tracking for TikTok and other campaigns.
+ * Zero-impact attribution tracking for campaigns (抖音、小红书、etc).
  */
 (function () {
   'use strict';

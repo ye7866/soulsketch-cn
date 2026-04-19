@@ -169,14 +169,14 @@
     ctx.stroke();
 
     // Score text
-    drawText(ctx, score + '%', cx, cy - fontSize * 0.15, 'bold ' + fontSize + 'px Inter, system-ui, sans-serif', COLORS.gold);
-    drawText(ctx, 'COMPATIBLE', cx, cy + fontSize * 0.55, '500 ' + (fontSize * 0.28) + 'px Inter, system-ui, sans-serif', COLORS.dim);
+    drawText(ctx, score + '%', cx, cy - fontSize * 0.15, 'bold ' + fontSize + 'px inherit', COLORS.gold);
+    drawText(ctx, '契合度', cx, cy + fontSize * 0.55, '500 ' + (fontSize * 0.28) + 'px inherit', COLORS.dim);
   }
 
   function drawTraits(ctx, traits, x, y, maxWidth, fontSize) {
     var padding = fontSize * 0.8;
     var gap = fontSize * 0.5;
-    ctx.font = '500 ' + fontSize + 'px Inter, system-ui, sans-serif';
+    ctx.font = '500 ' + fontSize + 'px inherit';
 
     // Measure all traits, wrap to rows
     var rows = [[]];
@@ -225,7 +225,7 @@
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        drawText(ctx, row[k], tx, ty, '500 ' + fontSize + 'px Inter, system-ui, sans-serif', COLORS.accent);
+        drawText(ctx, row[k], tx, ty, '500 ' + fontSize + 'px inherit', COLORS.accent);
         startX += tw2 + gap - (gap - (measuredWidths.length > 1 ? 0 : 0));
       }
     }
@@ -235,7 +235,7 @@
     drawText(
       ctx, 'soulsketch.app',
       w / 2, h - 30,
-      '400 13px Inter, system-ui, sans-serif',
+      '400 13px inherit',
       'rgba(255,255,255,0.2)'
     );
   }
@@ -260,7 +260,7 @@
 
     // Brand
     var brandY = 80;
-    drawText(ctx, '⭐  SOULSKETCH  ⭐', cx, brandY, '600 24px Inter, system-ui, sans-serif', COLORS.gold);
+    drawText(ctx, '⭐  灵魂羁绊  ⭐', cx, brandY, '600 24px inherit', COLORS.gold);
 
     // Portrait
     var portraitR = 150;
@@ -269,12 +269,12 @@
 
     // Soulmate found label
     var foundY = portraitY + portraitR + 60;
-    drawText(ctx, '✨ SOULMATE FOUND ✨', cx, foundY, '600 22px Inter, system-ui, sans-serif', COLORS.dim);
+    drawText(ctx, '✨ 灵魂伴侣已找到 ✨', cx, foundY, '600 22px inherit', COLORS.dim);
 
     // Names
     var namesY = foundY + 60;
     var nameStr = data.userName + ' 💜 ' + data.soulmateName;
-    drawText(ctx, nameStr, cx, namesY, '700 38px Cinzel, serif', COLORS.white);
+    drawText(ctx, nameStr, cx, namesY, '700 38px Georgia, serif', COLORS.white);
 
     // Score ring
     var scoreY = namesY + 130;
@@ -284,7 +284,7 @@
     var zodiacY = scoreY + 120;
     var uSym = ZODIAC_SYMBOLS[data.userZodiac] || '✦';
     var sSym = ZODIAC_SYMBOLS[data.soulmateZodiac] || '✦';
-    drawText(ctx, uSym + ' ' + data.userZodiac + '  ×  ' + sSym + ' ' + data.soulmateZodiac, cx, zodiacY, '500 22px Inter, system-ui, sans-serif', COLORS.goldLight);
+    drawText(ctx, uSym + ' ' + data.userZodiac + '  ×  ' + sSym + ' ' + data.soulmateZodiac, cx, zodiacY, '500 22px inherit', COLORS.goldLight);
 
     // Traits
     var traitsY = zodiacY + 70;
@@ -295,8 +295,8 @@
     drawSeparator(ctx, cx, sepY, 280);
 
     // CTA
-    drawText(ctx, 'Find yours at', cx, sepY + 35, '400 16px Inter, system-ui, sans-serif', COLORS.dim);
-    drawText(ctx, 'soulsketch.app', cx, sepY + 60, '600 20px Inter, system-ui, sans-serif', COLORS.gold);
+    drawText(ctx, '来 找找你的', cx, sepY + 35, '400 16px inherit', COLORS.dim);
+    drawText(ctx, 'soulsketch.app', cx, sepY + 60, '600 20px inherit', COLORS.gold);
 
     if (showWatermark) drawWatermark(ctx, w, h);
   }
@@ -309,7 +309,7 @@
     drawStars(ctx, w, h);
 
     // Brand
-    drawText(ctx, '⭐  SOULSKETCH  ⭐', cx, 50, '600 20px Inter, system-ui, sans-serif', COLORS.gold);
+    drawText(ctx, '⭐ 灵魂羁绊 ⭐', cx, 50, '600 20px inherit', COLORS.gold);
 
     // Portrait — smaller
     var portraitR = 100;
@@ -317,11 +317,11 @@
     drawCircularImage(ctx, img, cx, portraitY, portraitR);
 
     // Soulmate found
-    drawText(ctx, '✨ SOULMATE FOUND ✨', cx, portraitY + portraitR + 40, '600 18px Inter, system-ui, sans-serif', COLORS.dim);
+    drawText(ctx, '✨ 灵魂伴侣已找到 ✨', cx, portraitY + portraitR + 40, '600 18px inherit', COLORS.dim);
 
     // Names
     var namesY = portraitY + portraitR + 80;
-    drawText(ctx, data.userName + ' 💜 ' + data.soulmateName, cx, namesY, '700 32px Cinzel, serif', COLORS.white);
+    drawText(ctx, data.userName + ' 💜 ' + data.soulmateName, cx, namesY, '700 32px Georgia, serif', COLORS.white);
 
     // Score + Zodiac side by side
     var midY = namesY + 90;
@@ -330,9 +330,9 @@
     // Zodiac right
     var uSym = ZODIAC_SYMBOLS[data.userZodiac] || '✦';
     var sSym = ZODIAC_SYMBOLS[data.soulmateZodiac] || '✦';
-    drawText(ctx, uSym + ' ' + data.userZodiac, cx + 130, midY - 15, '500 18px Inter, system-ui, sans-serif', COLORS.goldLight);
-    drawText(ctx, '×', cx + 130, midY + 12, '500 16px Inter, system-ui, sans-serif', COLORS.dim);
-    drawText(ctx, sSym + ' ' + data.soulmateZodiac, cx + 130, midY + 38, '500 18px Inter, system-ui, sans-serif', COLORS.goldLight);
+    drawText(ctx, uSym + ' ' + data.userZodiac, cx + 130, midY - 15, '500 18px inherit', COLORS.goldLight);
+    drawText(ctx, '×', cx + 130, midY + 12, '500 16px inherit', COLORS.dim);
+    drawText(ctx, sSym + ' ' + data.soulmateZodiac, cx + 130, midY + 38, '500 18px inherit', COLORS.goldLight);
 
     // Traits
     drawTraits(ctx, data.traits || [], cx, midY + 100, w * 0.7, 14);
@@ -340,7 +340,7 @@
     // Separator + CTA
     var sepY = h - 100;
     drawSeparator(ctx, cx, sepY, 240);
-    drawText(ctx, 'Find yours at soulsketch.app', cx, sepY + 35, '500 16px Inter, system-ui, sans-serif', COLORS.dim);
+    drawText(ctx, '来 找找你的 soulsketch.app', cx, sepY + 35, '500 16px inherit', COLORS.dim);
 
     if (showWatermark) drawWatermark(ctx, w, h);
   }
@@ -361,11 +361,11 @@
     drawCircularImage(ctx, img, leftCx, cy - 40, portraitR);
 
     // Names under portrait
-    drawText(ctx, data.userName + ' 💜', leftCx, cy + portraitR + 25, '700 22px Cinzel, serif', COLORS.white);
-    drawText(ctx, data.soulmateName, leftCx, cy + portraitR + 55, '700 22px Cinzel, serif', COLORS.gold);
+    drawText(ctx, data.userName + ' 💜', leftCx, cy + portraitR + 25, '700 22px Georgia, serif', COLORS.white);
+    drawText(ctx, data.soulmateName, leftCx, cy + portraitR + 55, '700 22px Georgia, serif', COLORS.gold);
 
     // Soulmate found label
-    drawText(ctx, '✨ SOULMATE FOUND ✨', leftCx, cy - portraitR - 35, '600 14px Inter, system-ui, sans-serif', COLORS.dim);
+    drawText(ctx, '✨ 灵魂伴侣已找到 ✨', leftCx, cy - portraitR - 35, '600 14px inherit', COLORS.dim);
 
     // Score ring right side
     drawScoreRing(ctx, rightCx, cy - 40, 60, data.score, 34);
@@ -373,13 +373,13 @@
     // Zodiac
     var uSym = ZODIAC_SYMBOLS[data.userZodiac] || '✦';
     var sSym = ZODIAC_SYMBOLS[data.soulmateZodiac] || '✦';
-    drawText(ctx, uSym + ' ' + data.userZodiac + ' × ' + sSym + ' ' + data.soulmateZodiac, rightCx, cy + 50, '500 15px Inter, system-ui, sans-serif', COLORS.goldLight);
+    drawText(ctx, uSym + ' ' + data.userZodiac + ' × ' + sSym + ' ' + data.soulmateZodiac, rightCx, cy + 50, '500 15px inherit', COLORS.goldLight);
 
     // Traits
     drawTraits(ctx, (data.traits || []).slice(0, 3), rightCx, cy + 90, 350, 12);
 
     // Brand bottom-right
-    drawText(ctx, '⭐ SOULSKETCH', w / 2, h - 30, '600 14px Inter, system-ui, sans-serif', 'rgba(212,165,116,0.4)');
+    drawText(ctx, '⭐ 灵魂羁绊', w / 2, h - 30, '600 14px inherit', 'rgba(212,165,116,0.4)');
 
     if (showWatermark) drawWatermark(ctx, w, h);
   }

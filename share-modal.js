@@ -81,7 +81,7 @@
       '<div style="text-align:center;padding:60px 0;color:#8888a0;font-size:14px">' +
       '<div style="width:40px;height:40px;border:3px solid rgba(139,92,246,0.2);' +
       'border-top-color:#8b5cf6;border-radius:50%;animation:ss-spin 0.8s linear infinite;' +
-      'margin:0 auto 16px"></div>Generating your card...</div>';
+      'margin:0 auto 16px"></div>正在生成分享图...</div>';
 
     return ShareCard.generate(data, size, showWM).then(function (result) {
       currentCardResult = result;
@@ -119,10 +119,10 @@
 
       // Header
       '<div style="text-align:center;padding:40px 20px 10px;width:100%;max-width:520px">' +
-      '<div style="font-family:Cinzel,serif;font-size:20px;color:#d4a574;letter-spacing:1px">' +
-      '📤 Share Your Result</div>' +
+      '<div style="font-family:Georgia,Noto Serif SC,serif;font-size:20px;color:#d4a574;letter-spacing:1px">' +
+      '📤 分享你的结果</div>' +
       '<div style="font-size:13px;color:#8888a0;margin-top:6px">' +
-      'Choose a format and share your cosmic connection</div></div>' +
+      '选择格式，分享你的灵魂羁绊</div></div>' +
 
       // Size selector
       '<div style="display:flex;gap:8px;justify-content:center;padding:10px 20px">' +
@@ -157,27 +157,27 @@
       'font-size:16px;font-weight:600;cursor:pointer;' +
       'background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;' +
       'transition:transform 0.2s,box-shadow 0.3s;margin-bottom:16px;' +
-      'font-family:Inter,system-ui,sans-serif">' +
-      '💾 Download PNG</button>' +
+      'font-family:inherit">' +
+      '💾 下载图片</button>' +
 
       // Social share row
       '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
-      '<button class="ss-share-platform" data-platform="tiktok" ' +
-      'style="padding:10px 16px;border-radius:24px;border:1px solid #333;' +
-      'background:#000;color:#fff;font:500 13px Inter,system-ui,sans-serif;' +
-      'cursor:pointer;transition:transform 0.2s;white-space:nowrap">🎵 TikTok</button>' +
-      '<button class="ss-share-platform" data-platform="instagram" ' +
-      'style="padding:10px 16px;border-radius:24px;border:1px solid #833AB4;' +
-      'background:#833AB4;color:#fff;font:500 13px Inter,system-ui,sans-serif;' +
-      'cursor:pointer;transition:transform 0.2s;white-space:nowrap">📸 Instagram</button>' +
-      '<button class="ss-share-platform" data-platform="whatsapp" ' +
-      'style="padding:10px 16px;border-radius:24px;border:1px solid #25D366;' +
-      'background:#25D366;color:#fff;font:500 13px Inter,system-ui,sans-serif;' +
-      'cursor:pointer;transition:transform 0.2s;white-space:nowrap">💬 WhatsApp</button>' +
+      '<button class="ss-share-platform" data-platform="wechat" ' +
+      'style="padding:10px 16px;border-radius:24px;border:1px solid #07C160;' +
+      'background:#07C160;color:#fff;font:500 13px inherit;' +
+      'cursor:pointer;transition:transform 0.2s;white-space:nowrap">💬 微信</button>' +
+      '<button class="ss-share-platform" data-platform="weibo" ' +
+      'style="padding:10px 16px;border-radius:24px;border:1px solid #E6162D;' +
+      'background:#E6162D;color:#fff;font:500 13px inherit;' +
+      'cursor:pointer;transition:transform 0.2s;white-space:nowrap">📢 微博</button>' +
+      '<button class="ss-share-platform" data-platform="xiaohongshu" ' +
+      'style="padding:10px 16px;border-radius:24px;border:1px solid #FF2442;' +
+      'background:#FF2442;color:#fff;font:500 13px inherit;' +
+      'cursor:pointer;transition:transform 0.2s;white-space:nowrap">📕 小红书</button>' +
       '<button class="ss-share-platform" data-platform="copy" ' +
       'style="padding:10px 16px;border-radius:24px;border:1px solid rgba(255,255,255,0.15);' +
-      'background:transparent;color:#e8e8f0;font:500 13px Inter,system-ui,sans-serif;' +
-      'cursor:pointer;transition:transform 0.2s;white-space:nowrap">🔗 Copy Link</button>' +
+      'background:transparent;color:#e8e8f0;font:500 13px inherit;' +
+      'cursor:pointer;transition:transform 0.2s;white-space:nowrap">🔗 复制</button>' +
       '</div></div>';
 
     document.body.appendChild(modalEl);
@@ -247,10 +247,10 @@
         var platform = this.getAttribute('data-platform');
         if (window.DeepLink) {
           switch (platform) {
-            case 'tiktok':    DeepLink.shareToTikTok();    break;
-            case 'instagram': DeepLink.shareToInstagram(); break;
-            case 'whatsapp':  DeepLink.shareToWhatsApp();  break;
-            case 'copy':      DeepLink.copyLink();         break;
+            case 'wechat':     DeepLink.shareToWeChat();     break;
+            case 'weibo':      DeepLink.shareToWeibo();      break;
+            case 'xiaohongshu': DeepLink.shareToXiaohongshu(); break;
+            case 'copy':       DeepLink.copyLink();          break;
           }
         }
       });
