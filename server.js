@@ -20,6 +20,11 @@ const PORT = process.env.PORT || 3000;
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || null;
 const STATIC_DIR = __dirname;
+const CONFIG_FILE = path.join(STATIC_DIR, 'payment-config.json');
+const UPLOAD_DIR = path.join(STATIC_DIR, 'uploads');
+
+// 确保上传目录存在
+if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 // ── Payment config (Gumroad) ───────────────────────────────────────
 const GUMROAD_WEBHOOK_SECRET = process.env.GUMROAD_WEBHOOK_SECRET || null;
@@ -144,6 +149,7 @@ app.post('/api/webhook', express.raw({ type: 'application/json' }), (req, res) =
 
 app.use(express.json());
 app.use(express.static(STATIC_DIR, { extensions: ['html'] }));
+app.use('/uploads', express.static(UPLOAD_DIR));
 
 // CORS
 app.use((req, res, next) => {
@@ -256,6 +262,130 @@ app.get('/api/health', (_req, res) => {
     payment: GUMROAD_WEBHOOK_SECRET ? 'gumroad' : 'demo',
     uptime: process.uptime(),
   });
+});
+
+// ══════════════════════════════════════════════════════════════════════
+// Admin API — 支付配置管理
+// ══════════════════════════════════════════════════════════════════════
+
+// 默认配置
+function getDefaultConfig() {
+  return {
+    alipay: { enabled: true, qrUrl: '', prices: { single: '¥19.9', monthly: '¥29.9', yearly: '¥99' } },
+    wechat: { enabled: false, qrUrl: '' },
+    crypto: { enabled: true, coins: { USDT: '', USDT_ERC20: '', BTC: '', ETH: '' } },
+  };
+}
+
+// 读取配置
+function loadConfig() {
+  try {
+    if (fs.existsSync(CONFIG_FILE)) {
+      return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+    }
+  } catch (e) {
+    console.warn('[admin] Config load error:', e.message);
+  }
+  return getDefaultConfig();
+}
+
+// 保存配置
+function saveConfig(config) {
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), 'utf-8');
+}
+
+// GET /api/admin/config — 返回当前支付配置
+app.get('/api/admin/config', (req, res) => {
+  const config = loadConfig();
+  res.json(config);
+});
+
+// POST /api/admin/config — 保存支付配置
+app.post('/api/admin/config', (req, res) => {
+  try {
+    const config = req.body;
+    if (!config || typeof config !== 'object') {
+      return res.status(400).json({ error: '无效的配置数据' });
+    }
+    saveConfig(config);
+    console.log('[admin] 配置已更新');
+    res.json({ ok: true, message: '配置已保存' });
+  } catch (e) {
+    console.error('[admin] Config save error:', e.message);
+    res.status(500).json({ error: '保存失败' });
+  }
+});
+
+// POST /api/admin/upload-qr — 上传收款码图片
+app.post('/api/admin/upload-qr', express.raw({ type: 'multipart/form-data', limit: '5mb' }), (req, res) => {
+  // 简易 multipart 解析（不依赖 multer）
+  // 前端用 FormData 发送，这里手动解析 boundary
+  try {
+    const contentType = req.headers['content-type'] || '';
+    const boundaryMatch = contentType.match(/boundary=(.+)/);
+    if (!boundaryMatch) return res.status(400).json({ error: '无效的请求格式' });
+
+    const boundary = boundaryMatch[1];
+    const body = req.body; // Buffer
+    const parts = body.toString('binary').split('--' + boundary);
+
+    let fileData = null;
+    let fileName = 'qr.png';
+    let fileType = 'alipay';
+
+    for (const part of parts) {
+      if (!part.includes('Content-Disposition')) continue;
+
+      // Extract name and filename
+      const nameMatch = part.match(/name="([^"]+)"/);
+      const filenameMatch = part.match(/filename="([^"]+)"/);
+
+      if (filenameMatch) {
+        // This is the file part
+        const headerEnd = part.indexOf('\r\n\r\n');
+        if (headerEnd === -1) continue;
+        const fileContent = part.substring(headerEnd + 4).replace(/\r\n--$/, '').replace(/\r\n$/, '');
+        fileData = Buffer.from(fileContent, 'binary');
+        fileName = filenameMatch[1];
+      } else if (nameMatch) {
+        // Regular field
+        const headerEnd = part.indexOf('\r\n\r\n');
+        if (headerEnd === -1) continue;
+        const value = part.substring(headerEnd + 4).replace(/\r\n--$/, '').replace(/\r\n$/, '').trim();
+        if (nameMatch[1] === 'type') fileType = value;
+      }
+    }
+
+    if (!fileData || fileData.length === 0) {
+      return res.status(400).json({ error: '未找到文件' });
+    }
+
+    // 保存文件
+    const ext = path.extname(fileName) || '.png';
+    const savedName = `${fileType}-qr${ext}`;
+    const savedPath = path.join(UPLOAD_DIR, savedName);
+    fs.writeFileSync(savedPath, fileData);
+
+    // 更新配置中的 qrUrl
+    const config = loadConfig();
+    if (config[fileType]) {
+      config[fileType].qrUrl = `/uploads/${savedName}`;
+      saveConfig(config);
+    }
+
+    console.log(`[admin] 上传收款码: ${savedName} (${fileData.length} bytes)`);
+    res.json({ ok: true, url: `/uploads/${savedName}`, size: fileData.length });
+  } catch (e) {
+    console.error('[admin] Upload error:', e.message);
+    res.status(500).json({ error: '上传失败: ' + e.message });
+  }
+});
+
+// 生成前端用的支付配置 JS（动态注入到 index.html）
+app.get('/api/payment-config.js', (req, res) => {
+  const config = loadConfig();
+  res.type('application/javascript');
+  res.send(`window.SOULSKETCH_PAYMENT_CONFIG=${JSON.stringify(config)};`);
 });
 
 // ── Catch-all: serve index.html ─────────────────────────────────────

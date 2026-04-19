@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoulSketch 后台管理</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f1117;--card:#1a1d27;--border:#2a2d3a;--text:#e0e0e8;--dim:#888;--purple:#8b5cf6;--gold:#d4a574;--green:#22c55e;--red:#ef4444}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:var(--card);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:18px;background:linear-gradient(135deg,var(--gold),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header .back{color:var(--dim);text-decoration:none;font-size:13px}
+.header .back:hover{color:var(--text)}
+.container{max-width:640px;margin:0 auto;padding:20px 16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title .badge{font-size:10px;padding:2px 8px;border-radius:6px;background:rgba(139,92,246,0.15);color:var(--purple)}
+
+/* Form */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;color:var(--dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.field input,.field textarea{width:100%;padding:10px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,0.1)}
+.field textarea{resize:vertical;min-height:60px;font-family:'SF Mono','Fira Code',monospace;font-size:12px}
+.field .hint{font-size:11px;color:var(--dim);margin-top:4px}
+.field-row{display:flex;gap:12px}
+.field-row .field{flex:1}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-label{font-size:13px}
+.toggle{width:40px;height:22px;background:var(--border);border-radius:11px;cursor:pointer;position:relative;transition:background 0.3s}
+.toggle.on{background:var(--purple)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform 0.3s}
+.toggle.on::after{transform:translateX(18px)}
+
+/* QR Upload */
+.qr-upload{border:2px dashed var(--border);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden}
+.qr-upload:hover{border-color:var(--purple);background:rgba(139,92,246,0.03)}
+.qr-upload.has-image{border-style:solid;padding:0}
+.qr-upload img{width:100%;max-width:200px;display:block;margin:0 auto;border-radius:8px}
+.qr-upload .placeholder{color:var(--dim);font-size:13px}
+.qr-upload .placeholder .icon{font-size:32px;display:block;margin-bottom:8px}
+.qr-upload input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.qr-remove{position:absolute;top:8px;right:8px;background:rgba(239,68,68,0.9);color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:14px;line-height:24px;text-align:center;display:none}
+.qr-upload.has-image .qr-remove{display:block}
+
+/* Price row */
+.price-row{display:flex;gap:8px;align-items:end;margin-bottom:10px}
+.price-row .field{margin-bottom:0;flex:1}
+.price-row input{font-size:16px;font-weight:600;text-align:center}
+
+/* Save */
+.save-bar{position:sticky;bottom:0;padding:16px;background:linear-gradient(to top,var(--bg) 60%,transparent)}
+.btn{width:100%;padding:14px;border:none;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-primary{background:linear-gradient(135deg,var(--purple),#6d28d9);color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(139,92,246,0.4)}
+.btn-primary:active{transform:scale(0.98)}
+.btn-primary.saving{opacity:0.6;cursor:wait}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);padding:10px 24px;border-radius:30px;font-size:13px;z-index:100;opacity:0;transition:all 0.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green);color:#fff}
+.toast.error{background:var(--red);color:#fff}
+
+/* Status */
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.status-dot.on{background:var(--green)}
+.status-dot.off{background:var(--dim)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚙️ SoulSketch 后台</h1>
+  <a href="/" class="back">← 返回首页</a>
+</div>
+
+<div class="container">
+
+  <!-- 支付宝 -->
+  <div class="card">
+    <div class="card-title">💙 支付宝收款码</div>
+    <div class="toggle-row">
+      <span class="toggle-label">启用支付宝</span>
+      <div class="toggle on" id="alipayToggle" onclick="toggleSwitch(this,'alipay')"></div>
+    </div>
+    <div class="field" style="margin-top:16px">
+      <label>收款二维码</label>
+      <div class="qr-upload" id="alipayQrUpload">
+        <div class="placeholder" id="alipayQrPlaceholder">
+          <span class="icon">📷</span>
+          点击上传支付宝收款码
+        </div>
+        <input type="file" accept="image/*" onchange="handleUpload(this,'alipay')">
+        <button class="qr-remove" onclick="removeQr(event,'alipay')">&times;</button>
+      </div>
+      <div class="hint">打开支付宝 → 收钱 → 保存收款码 → 上传到这里</div>
+    </div>
+    <div class="price-row">
+      <div class="field"><label>单次价格</label><input id="priceSingle" placeholder="¥19.9"></div>
+      <div class="field"><label>月度价格</label><input id="priceMonthly" placeholder="¥29.9"></div>
+      <div class="field"><label>年度价格</label><input id="priceYearly" placeholder="¥99"></div>
+    </div>
+  </div>
+
+  <!-- 微信 -->
+  <div class="card">
+    <div class="card-title">💚 微信收款码 <span class="badge">可选</span></div>
+    <div class="toggle-row">
+      <span class="toggle-label">启用微信支付</span>
+      <div class="toggle" id="wechatToggle" onclick="toggleSwitch(this,'wechat')"></div>
+    </div>
+    <div class="field" style="margin-top:16px">
+      <label>收款二维码</label>
+      <div class="qr-upload" id="wechatQrUpload">
+        <div class="placeholder" id="wechatQrPlaceholder">
+          <span class="icon">📷</span>
+          点击上传微信收款码
+        </div>
+        <input type="file" accept="image/*" onchange="handleUpload(this,'wechat')">
+        <button class="qr-remove" onclick="removeQr(event,'wechat')">&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数字货币 -->
+  <div class="card">
+    <div class="card-title">🪙 数字货币</div>
+    <div class="toggle-row">
+      <span class="toggle-label">启用数字货币</span>
+      <div class="toggle on" id="cryptoToggle" onclick="toggleSwitch(this,'crypto')"></div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="field">
+        <label>USDT (TRC20) 地址</label>
+        <input id="addrUsdtTrc20" placeholder="TXxxxxx..." style="font-family:monospace;font-size:12px">
+        <div class="hint">推荐 TRC20，手续费低</div>
+      </div>
+      <div class="field">
+        <label>USDT (ERC20) 地址</label>
+        <input id="addrUsdtErc20" placeholder="0xxxxx..." style="font-family:monospace;font-size:12px">
+      </div>
+      <div class="field">
+        <label>BTC 地址</label>
+        <input id="addrBtc" placeholder="bc1xxxxx..." style="font-family:monospace;font-size:12px">
+      </div>
+      <div class="field">
+        <label>ETH 地址</label>
+        <input id="addrEth" placeholder="0xxxxx..." style="font-family:monospace;font-size:12px">
+      </div>
+    </div>
+  </div>
+
+  <!-- 保存 -->
+  <div class="save-bar">
+    <button class="btn btn-primary" id="saveBtn" onclick="saveConfig()">💾 保存配置</button>
+  </div>
+
+</div>
+
+<script>
+const API = window.location.origin;
+let config = {};
+let uploadedFiles = {}; // { alipay: File, wechat: File }
+
+// ── 加载现有配置 ──
+async function loadConfig() {
+  try {
+    const resp = await fetch(`${API}/api/admin/config`);
+    if (!resp.ok) throw new Error('加载失败');
+    config = await resp.json();
+    fillForm(config);
+  } catch (e) {
+    showToast('无法加载配置，使用默认值', 'error');
+    config = getDefaultConfig();
+    fillForm(config);
+  }
+}
+
+function getDefaultConfig() {
+  return {
+    alipay: { enabled: true, qrUrl: '', prices: { single:'¥19.9', monthly:'¥29.9', yearly:'¥99' } },
+    wechat: { enabled: false, qrUrl: '' },
+    crypto: { enabled: true, coins: { USDT:'', USDT_ERC20:'', BTC:'', ETH:'' } }
+  };
+}
+
+function fillForm(c) {
+  // 支付宝
+  setToggle('alipayToggle', c.alipay?.enabled !== false);
+  if (c.alipay?.qrUrl) showQrPreview('alipay', c.alipay.qrUrl);
+  document.getElementById('priceSingle').value = c.alipay?.prices?.single || '¥19.9';
+  document.getElementById('priceMonthly').value = c.alipay?.prices?.monthly || '¥29.9';
+  document.getElementById('priceYearly').value = c.alipay?.prices?.yearly || '¥99';
+
+  // 微信
+  setToggle('wechatToggle', !!c.wechat?.enabled);
+  if (c.wechat?.qrUrl) showQrPreview('wechat', c.wechat.qrUrl);
+
+  // Crypto
+  setToggle('cryptoToggle', c.crypto?.enabled !== false);
+  document.getElementById('addrUsdtTrc20').value = c.crypto?.coins?.USDT || '';
+  document.getElementById('addrUsdtErc20').value = c.crypto?.coins?.USDT_ERC20 || '';
+  document.getElementById('addrBtc').value = c.crypto?.coins?.BTC || '';
+  document.getElementById('addrEth').value = c.crypto?.coins?.ETH || '';
+}
+
+// ── Toggle ──
+function toggleSwitch(el, key) {
+  el.classList.toggle('on');
+}
+
+function setToggle(id, on) {
+  const el = document.getElementById(id);
+  if (on) el.classList.add('on'); else el.classList.remove('on');
+}
+
+function getToggle(id) {
+  return document.getElementById(id).classList.contains('on');
+}
+
+// ── QR Upload ──
+function handleUpload(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('请上传图片文件', 'error'); return; }
+  if (file.size > 5 * 1024 * 1024) { showToast('图片不能超过 5MB', 'error'); return; }
+
+  uploadedFiles[type] = file;
+  const url = URL.createObjectURL(file);
+  showQrPreview(type, url);
+  showToast(`${type === 'alipay' ? '支付宝' : '微信'}收款码已选择`, 'success');
+}
+
+function showQrPreview(type, url) {
+  const upload = document.getElementById(`${type}QrUpload`);
+  upload.classList.add('has-image');
+  // Remove old preview if any
+  const old = upload.querySelector('img');
+  if (old) old.remove();
+  const img = document.createElement('img');
+  img.src = url;
+  img.alt = '收款码';
+  upload.insertBefore(img, upload.firstChild);
+  document.getElementById(`${type}QrPlaceholder`).style.display = 'none';
+}
+
+function removeQr(e, type) {
+  e.stopPropagation();
+  uploadedFiles[type] = null;
+  const upload = document.getElementById(`${type}QrUpload`);
+  upload.classList.remove('has-image');
+  const img = upload.querySelector('img');
+  if (img) img.remove();
+  document.getElementById(`${type}QrPlaceholder`).style.display = '';
+  // Clear file input
+  upload.querySelector('input[type=file]').value = '';
+  showToast('已移除', 'success');
+}
+
+// ── Save ──
+async function saveConfig() {
+  const btn = document.getElementById('saveBtn');
+  btn.classList.add('saving');
+  btn.textContent = '保存中...';
+
+  try {
+    // 上传图片
+    for (const type of ['alipay', 'wechat']) {
+      if (uploadedFiles[type]) {
+        const formData = new FormData();
+        formData.append('file', uploadedFiles[type]);
+        formData.append('type', type);
+        const resp = await fetch(`${API}/api/admin/upload-qr`, { method: 'POST', body: formData });
+        if (!resp.ok) throw new Error(`${type} 上传失败`);
+        const data = await resp.json();
+        // Update config with new URL
+        if (type === 'alipay') config.alipay.qrUrl = data.url;
+        if (type === 'wechat') config.wechat.qrUrl = data.url;
+      }
+    }
+
+    // 收集配置
+    const newConfig = {
+      alipay: {
+        enabled: getToggle('alipayToggle'),
+        qrUrl: config.alipay?.qrUrl || '',
+        prices: {
+          single:  document.getElementById('priceSingle').value || '¥19.9',
+          monthly: document.getElementById('priceMonthly').value || '¥29.9',
+          yearly:  document.getElementById('priceYearly').value || '¥99',
+        },
+      },
+      wechat: {
+        enabled: getToggle('wechatToggle'),
+        qrUrl: config.wechat?.qrUrl || '',
+      },
+      crypto: {
+        enabled: getToggle('cryptoToggle'),
+        coins: {
+          USDT:       document.getElementById('addrUsdtTrc20').value.trim(),
+          USDT_ERC20: document.getElementById('addrUsdtErc20').value.trim(),
+          BTC:        document.getElementById('addrBtc').value.trim(),
+          ETH:        document.getElementById('addrEth').value.trim(),
+        },
+      },
+    };
+
+    // 保存配置
+    const resp = await fetch(`${API}/api/admin/config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newConfig),
+    });
+    if (!resp.ok) throw new Error('保存失败');
+
+    config = newConfig;
+    showToast('✅ 配置已保存！刷新首页即可生效', 'success');
+  } catch (e) {
+    showToast('❌ ' + e.message, 'error');
+  } finally {
+    btn.classList.remove('saving');
+    btn.textContent = '💾 保存配置';
+  }
+}
+
+// ── Toast ──
+function showToast(msg, type) {
+  let toast = document.querySelector('.toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.className = `toast ${type || ''} show`;
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ── Init ──
+loadConfig();
+</script>
+</body>
+</html>
