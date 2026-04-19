@@ -1,70 +1,74 @@
-# 🔮 SoulSketch — Find Your Soulmate
+# SoulSketch — 灵魂伴侣配对 Web App（国内版）
 
-AI-powered soulmate matching web app for global market.
+AI 驱动的灵魂伴侣匹配应用，面向国内市场。
 
-## Features
+## 功能
 
-- ⭐ 12 Zodiac SVG Portraits (pencil-sketch line art)
-- 🧠 AI-Powered Readings (OpenAI + local fallback engine)
-- 💳 Stripe Subscription (Weekly/Monthly/Yearly)
-- 📊 UTM Tracking & Event Analytics
-- 🔗 Deep Links (TikTok / Instagram / WhatsApp)
-- 🧪 A/B Testing (CTA / Pricing / Social Proof / Paywall)
-- 📱 Mobile-First Responsive Design
+- ⭐ 西方星座 + 中国生肖 双维度配对
+- 🧠 AI 解读（OpenAI + 本地模板引擎）
+- 💳 支付宝二维码 + 数字货币（USDT/BTC/ETH）
+- 📊 UTM 追踪 & 事件分析
+- 🔗 深度链接（微信 / 微博 / 小红书）
+- 🧪 A/B 测试（CTA / 定价 / 社交证明）
+- 📱 移动端优先响应式设计
 
-## Quick Start
+## 快速开始
 
 ```bash
-# Pure frontend (no backend needed)
+# 纯前端（无需后端）
 open index.html
 
-# Full backend mode
+# 完整后端模式
 cp .env.example .env
-# Fill in your API keys in .env
-node api-proxy.js
-# Visit http://localhost:3000
+# 在 .env 中填写 API Key
+npm install
+node server.js
+# 访问 http://localhost:3000
 ```
 
-## Pages
+## 页面
 
-| Page | URL | Description |
-|------|-----|-------------|
-| Main App | `/index.html` | Soulmate matching flow |
-| Analytics | `/analytics-dashboard.html` | Event tracking dashboard |
-| A/B Results | `/ab-results.html` | A/B test results panel |
+| 页面 | URL | 说明 |
+|---|---|---|
+| 主应用 | `/index.html` | 灵魂伴侣匹配流程 |
+| 后台管理 | `/admin.html` | 支付配置（上传收款码、填地址） |
+| 数据分析 | `/analytics-dashboard.html` | 事件追踪面板 |
+| A/B 结果 | `/ab-results.html` | A/B 测试结果 |
 
-## Debug Mode
+## 支付配置
+
+访问 `/admin.html` 后台页面：
+
+1. 上传支付宝收款码图片
+2. 填入数字货币钱包地址（USDT/BTC/ETH）
+3. 设置套餐价格
+4. 点击保存
+
+## 调试
 
 ```
 http://localhost:3000/?debug=1
-```
 
-Force A/B variants:
-```
+强制 A/B 变体：
 http://localhost:3000/?ab_force=cta_text:B,pricing:C
 ```
 
-## Environment Variables
+## 环境变量
 
 ```env
-OPENAI_API_KEY=sk-your-key-here
-STRIPE_SECRET_KEY=sk_test_your-key-here
-STRIPE_WEBHOOK_SECRET=whsec_your-secret-here
-STRIPE_WEEKLY_PRICE_ID=price_weekly_id
-STRIPE_MONTHLY_PRICE_ID=price_monthly_id
-STRIPE_YEARLY_PRICE_ID=price_yearly_id
+OPENAI_API_KEY=sk-your-key-here      # 可选，AI 解读用
+GUMROAD_WEBHOOK_SECRET=              # 可选，海外支付
 BASE_URL=http://localhost:3000
 PORT=3000
 ```
 
-## Tech Stack
+## 技术栈
 
-- Pure HTML/CSS/JS (zero frontend dependencies)
-- Node.js server (zero backend dependencies)
-- SVG portrait engine
-- Stripe Checkout integration
-- localStorage-based analytics fallback
+- 纯 HTML/CSS/JS（零前端依赖）
+- Node.js + Express（唯一后端依赖）
+- SVG 肖像引擎
+- 本地 AI 模板引擎
 
-## License
+## 许可证
 
 Proprietary — All rights reserved.
