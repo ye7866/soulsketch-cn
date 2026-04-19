@@ -1047,6 +1047,30 @@ document.head.appendChild(style);
 
 <!-- TikTok Pixel (replace YOUR_PIXEL_ID with real ID) -->
 <script>
+// ── 支付配置 ──
+window.SOULSKETCH_PAYMENT_CONFIG = {
+  alipay: {
+    enabled: true,
+    qrUrl: 'alipay-qr.jpg',
+    prices: {
+      single:  { label: '单次解锁', amount: '¥19.9', desc: '解锁本次完整解读' },
+      monthly: { label: '月度会员', amount: '¥29.9', desc: '每月无限次解锁', popular: true },
+      yearly:  { label: '年度会员', amount: '¥99',   desc: '低至 ¥8.25/月', savings: '省68%' },
+    },
+  },
+  crypto: {
+    enabled: true,
+    coins: {
+      USDT:       { label: 'USDT (TRC20)', network: 'TRON',     address: '', amount: '3',    icon: '💵' },
+      USDT_ERC20: { label: 'USDT (ERC20)', network: 'Ethereum', address: '', amount: '3',    icon: '💵' },
+      BTC:        { label: 'Bitcoin',      network: 'Bitcoin',  address: '', amount: '0.00005', icon: '₿' },
+      ETH:        { label: 'Ethereum',     network: 'Ethereum', address: '', amount: '0.001',   icon: '⟠' },
+    },
+  },
+  wechat: { enabled: false },
+};
+</script>
+<script>
 !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];
 ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],
 ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};
