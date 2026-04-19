@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const engine = require('./ai-engine');
+const czodiac = require('./chinese-zodiac');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -165,14 +166,25 @@ app.post('/api/reading', async (req, res) => {
   try {
     const body = req.body;
     if (!body.userName) return res.status(400).json({ error: 'userName required' });
+
+    // 西方星座解读
     const result = await engine.generate({
-      userName: body.userName || 'Seeker',
+      userName: body.userName || '探索者',
       userZodiac: body.userZodiac || 'Aries',
       soulmateName: body.soulmateName || '',
       soulmateZodiac: body.soulmateZodiac || 'Libra',
       priority: body.priority || 'passion',
       apiKey: OPENAI_API_KEY,
     });
+
+    // 生肖配对（如果提供了生肖）
+    if (body.userShengxiao && body.soulShengxiao) {
+      const sxCn = czodiac.analyze(body.userShengxiao, body.soulShengxiao, body.priority);
+      result.shengxiao = sxCn;
+      // 融合兼容性分数
+      result.compatibility = Math.round(result.compatibility * 0.5 + sxCn.compatibility * 0.5);
+    }
+
     res.json(result);
   } catch (err) {
     console.error('[reading] Error:', err);

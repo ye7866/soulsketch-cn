@@ -543,8 +543,12 @@ select option{background:#1a1a2e;color:#e8e8f0}
       </div>
     </div>
     <div class="input-group">
-      <label>你的星座</label>
+      <label>你的星座（西方）</label>
       <div class="zodiac-grid" id="userZodiac"></div>
+    </div>
+    <div class="input-group">
+      <label>你的生肖（中国）</label>
+      <div class="zodiac-grid" id="userShengxiao"></div>
     </div>
   </div>
 
@@ -651,6 +655,12 @@ select option{background:#1a1a2e;color:#e8e8f0}
   <!-- 支付模块（由 payment-cn.js 动态渲染） -->
   <div id="paymentCnContainer" style="margin:16px 0"></div>
 
+  <!-- 生肖配对解读（有数据时显示） -->
+  <div class="card slide-up" id="shengxiaoCard" style="display:none;animation-delay:0.3s">
+    <div class="card-title">✦ 生肖配对 ✦</div>
+    <div id="shengxiaoContent"></div>
+  </div>
+
   <!-- 兜底 Paywall（payment-cn.js 渲染失败时显示） -->
   <div class="paywall" id="paywall" style="display:none">
     <div class="paywall-title">🔓 解锁完整解读</div>
@@ -681,6 +691,7 @@ select option{background:#1a1a2e;color:#e8e8f0}
 <script src="ai-portrait.js"></script>
 <script src="portrait-engine.js"></script>
 <script src="ai-engine.js"></script>
+<script src="chinese-zodiac.js"></script>
 <script src="paywall-hook.js"></script>
 <script src="payment-cn.js"></script>
 <script>
@@ -729,7 +740,24 @@ const avatars = {
 };
 
 let selectedZodiac = null;
+let selectedShengxiao = null;
 let selectedPlan = 'monthly';
+
+// ===== 生肖数据 =====
+const shengxiaos = [
+  {key:'Rat',   name:'鼠',emoji:'🐀'},
+  {key:'Ox',    name:'牛',emoji:'🐂'},
+  {key:'Tiger', name:'虎',emoji:'🐅'},
+  {key:'Rabbit',name:'兔',emoji:'🐇'},
+  {key:'Dragon',name:'龙',emoji:'🐉'},
+  {key:'Snake', name:'蛇',emoji:'🐍'},
+  {key:'Horse', name:'马',emoji:'🐴'},
+  {key:'Goat',  name:'羊',emoji:'🐐'},
+  {key:'Monkey',name:'猴',emoji:'🐒'},
+  {key:'Rooster',name:'鸡',emoji:'🐓'},
+  {key:'Dog',   name:'狗',emoji:'🐕'},
+  {key:'Pig',   name:'猪',emoji:'🐖'},
+];
 
 // ===== INIT =====
 function init(){
@@ -756,6 +784,19 @@ function init(){
       selectedZodiac = z;
     };
     grid.appendChild(btn);
+  });
+  // Generate Chinese zodiac grid
+  const sxGrid = document.getElementById('userShengxiao');
+  shengxiaos.forEach(sx=>{
+    const btn = document.createElement('div');
+    btn.className = 'zodiac-btn';
+    btn.innerHTML = `<span class="emoji">${sx.emoji}</span><span>${sx.name}</span>`;
+    btn.onclick = ()=>{
+      sxGrid.querySelectorAll('.zodiac-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedShengxiao = sx;
+    };
+    sxGrid.appendChild(btn);
   });
   // Populate zodiac gallery
   if(window.PortraitEngine){
@@ -823,10 +864,12 @@ function startReading(){
 
   // Determine soulmate name & zodiac
   const pool = soulmateNames[gender==='male'?'female':gender==='female'?'male':'other'];
-  const soulName = (inputSoulmate && inputSoulmate.toLowerCase()!=='surprise me')
+  const soulName = (inputSoulmate && inputSoulmate.toLowerCase()!=='surprise me' && inputSoulmate!=='随机')
     ? inputSoulmate : pool[Math.floor(Math.random()*pool.length)];
   const userZod = selectedZodiac || zodiacs[Math.floor(Math.random()*zodiacs.length)];
   const soulZod = zodiacs[Math.floor(Math.random()*zodiacs.length)];
+  const userSx = selectedShengxiao || shengxiaos[Math.floor(Math.random()*shengxiaos.length)];
+  const soulSx = shengxiaos[Math.floor(Math.random()*shengxiaos.length)];
 
   // Start AI generation (async, non-blocking)
   const aiPromise = (async () => {
@@ -841,6 +884,8 @@ function startReading(){
           soulmateName: soulName,
           soulmateZodiac: soulZod.name,
           priority: priority,
+          userShengxiao: userSx.key,
+          soulShengxiao: soulSx.key,
         }),
       });
       if (resp.ok) return await resp.json();
@@ -856,6 +901,12 @@ function startReading(){
     });
   })();
 
+  // 生肖配对分析（本地计算，不依赖 API）
+  let shengxiaoResult = null;
+  if (window.ChineseZodiac) {
+    shengxiaoResult = ChineseZodiac.analyze(userSx.key, soulSx.key, priority);
+  }
+
   // Animate loading steps
   const interval = setInterval(() => {
     step++;
@@ -869,20 +920,27 @@ function startReading(){
         bar.style.width = '100%';
         setTimeout(() => {
           loading.classList.remove('active');
-          showResult(name, soulName, userZod, soulZod, result);
+          showResult(name, soulName, userZod, soulZod, result, userSx, soulSx, shengxiaoResult);
         }, 300);
       });
     }
   }, 600);
 }
 
-function showResult(userName, soulName, userZodiac, soulZodiac, aiResult){
+function showResult(userName, soulName, userZodiac, soulZodiac, aiResult, userSx, soulSx, sxResult){
   const gender = document.getElementById('userGender').value || 'other';
 
   // Use AI result or hardcoded fallback
   const score   = aiResult?.compatibility || (72 + Math.floor(Math.random()*24));
   const reading = aiResult?.reading || readings[Math.floor(Math.random()*readings.length)];
   const traits  = aiResult?.traits  || traitSets[Math.floor(Math.random()*traitSets.length)];
+
+  // 如果有生肖配对结果，融合分数（加权平均）
+  let finalScore = score;
+  let hasShengxiao = !!sxResult;
+  if (hasShengxiao) {
+    finalScore = Math.round(score * 0.5 + sxResult.compatibility * 0.5);
+  }
 
   // Fill result
   document.getElementById('formPage').style.display='none';
@@ -937,8 +995,12 @@ function showResult(userName, soulName, userZodiac, soulZodiac, aiResult){
   });
   document.getElementById('zodiacBadge').textContent = soulZodiac.sym;
   document.getElementById('resultName').textContent = soulName;
-  document.getElementById('resultZodiac').textContent =
-    `${soulZodiac.name} · ${soulZodiac.dates}`;
+  // 显示西方星座 + 生肖
+  var zodiacText = `${soulZodiac.name} · ${soulZodiac.dates}`;
+  if (hasShengxiao) {
+    zodiacText = `${soulZodiac.name} · ${soulSx.emoji}${soulSx.name}`;
+  }
+  document.getElementById('resultZodiac').textContent = zodiacText;
 
   // ── STAGED REVEAL: Show only Stage 1 traits (1 of 5) initially ──
   const traitsEl = document.getElementById('traits');
@@ -978,6 +1040,42 @@ function showResult(userName, soulName, userZodiac, soulZodiac, aiResult){
     setTimeout(function(){
       PaymentCN.render('paymentCnContainer');
     }, 7200); // 在 paywall hook 展示之后渲染
+  }
+
+  // ── 渲染生肖配对卡片 ──
+  if (sxResult && hasShengxiao) {
+    setTimeout(function(){
+      var card = document.getElementById('shengxiaoCard');
+      var content = document.getElementById('shengxiaoContent');
+      if (!card || !content) return;
+
+      var relLabel = { sanHe:'三合贵人', liuHe:'天作之合', liuChong:'六冲之缘', xiangHai:'相害之缘', same:'同肖之缘', neutral:'普通缘分' };
+      var relEmoji = { sanHe:'✨', liuHe:'💜', liuChong:'⚡', xiangHai:'🌊', same:'🤝', neutral:'🌱' };
+      var wuxingText = '';
+      if (sxResult.wuxing.sheng) wuxingText = '（五行相生 ♡）';
+      else if (sxResult.wuxing.ke) wuxingText = '（五行相克）';
+
+      content.innerHTML =
+        '<div style="text-align:center;margin-bottom:16px">' +
+          '<span style="font-size:36px">' + (sxResult.user.emoji) + '</span>' +
+          '<span style="font-size:18px;color:var(--gold);margin:0 12px">' + (relEmoji[sxResult.relation.type] || '🔮') + '</span>' +
+          '<span style="font-size:36px">' + (sxResult.soulmate.emoji) + '</span>' +
+        '</div>' +
+        '<div style="text-align:center;margin-bottom:12px">' +
+          '<span style="font-size:16px;color:var(--gold)">' + sxResult.user.name + ' × ' + sxResult.soulmate.name + '</span>' +
+          '<span style="font-size:13px;color:var(--text-dim);margin-left:8px">' + (relLabel[sxResult.relation.type] || '') + ' ' + wuxingText + '</span>' +
+        '</div>' +
+        '<div style="text-align:center;margin-bottom:16px">' +
+          '<span style="font-size:14px;color:var(--text-dim)">生肖契合度 </span>' +
+          '<span style="font-size:24px;font-weight:700;color:var(--gold)">' + sxResult.compatibility + '%</span>' +
+        '</div>' +
+        '<div class="reading-text" style="font-size:14px;line-height:1.8">' + sxResult.reading + '</div>' +
+        '<div style="margin-top:12px;text-align:center">' +
+          '<span style="font-size:12px;color:var(--accent)">💡 ' + sxResult.advice + '</span>' +
+        '</div>';
+
+      card.style.display = 'block';
+    }, 7500);
   }
 }
 
